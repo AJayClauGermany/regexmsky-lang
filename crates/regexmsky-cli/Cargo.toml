@@ -1,0 +1,15 @@
+[package]
+name = "regexmsky-cli"
+description = "Run regexmsky programs from the command line"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "regexmsky"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+regexmsky.workspace = true

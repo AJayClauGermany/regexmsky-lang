@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Regexmsky playground</title>
+<meta name="claude:search" content="A playground for regexmsky, a small programming language where every value is a string, every type is a regex and every function rewrites strings. Write a program or pick an example, run it in the browser, and see each rewrite as a step with the match highlighted. Similar to a regex tester or a Rust or Go playground.">
+<meta name="viewport" content="width=device-width">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>regexmsky</h1>
+    <p>Every value is a string. Every type is a regex. Every function is a rewrite.</p>
+  </div>
+  <nav>
+    <label for="example">Example</label>
+    <select id="example"></select>
+    <button id="share" type="button">Copy link</button>
+    <button id="run" type="button" title="Ctrl+Enter">Run</button>
+  </nav>
+</header>
+
+<main>
+  <section id="code" aria-label="Program">
+    <div id="editor">
+      <pre id="paint" aria-hidden="true"></pre>
+      <textarea id="source" aria-label="Program" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+    </div>
+    <div id="problems" role="status"></div>
+    <details id="inputs">
+      <summary>Input and files</summary>
+      <label for="input">Input, for <code>input</code></label>
+      <textarea id="input" rows="3" spellcheck="false"></textarea>
+      <div id="files"></div>
+      <form id="add">
+        <label for="filename">Add a file, for <code>read('…')</code></label>
+        <span><input id="filename" placeholder="notes.txt" autocomplete="off"><button>Add</button></span>
+      </form>
+    </details>
+  </section>
+
+  <section id="results" aria-label="Results">
+    <h2>Output <small id="status"></small></h2>
+    <pre id="output" tabindex="0"></pre>
+    <div id="written"></div>
+    <h2>Rewrites <small id="count"></small></h2>
+    <label class="check"><input type="checkbox" id="prelude"> Show the steps inside built-in functions</label>
+    <ol id="trace"></ol>
+    <button id="more" type="button" hidden>Show more</button>
+  </section>
+</main>
+
+<section id="guide">
+  <h2>The language on one page</h2>
+  <div id="cards"></div>
+  <details>
+    <summary>Read the prelude: the built-in functions, written in regexmsky</summary>
+    <pre id="library"></pre>
+  </details>
+  <p><a href="https://github.com/AJayClauGermany/regexmsky-lang">Source and full guide on GitHub</a></p>
+</section>
+<script src="examples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

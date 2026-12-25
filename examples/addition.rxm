@@ -1,0 +1,64 @@
+# Three ways to add two numbers by rewriting strings.
+#
+# The trace of rewrites shows them at work. The prelude already has an `add`; this one replaces it.
+
+type Sum = Num '+' Num;
+
+# 1. Tallies
+#
+# Write a number as that many marks. Then removing the plus sign *is* the addition:
+#   III+IIII  →  IIIIIII
+# Nothing here knows how to add, but the string is as long as the number is big.
+
+fn add_tallies = fix { 'I+I' => 'II' };
+
+# 2. Counting
+#
+# The definition from logic, a + (b+1) = (a+1) + b: move one across until there are none left.
+# Counting up only touches the end of a number, where a 9 becomes 0 and passes the job along.
+
+fn up = once { End => '^' } | fix {
+  '0^' => '1'; '1^' => '2'; '2^' => '3'; '3^' => '4'; '4^' => '5';
+  '5^' => '6'; '6^' => '7'; '7^' => '8'; '8^' => '9'; '9^' => '^0';
+  Start '^' => '1';
+}
+fn down = once { End => '_' } | fix {
+  '1_' => '0'; '2_' => '1'; '3_' => '2'; '4_' => '3'; '5_' => '4';
+  '6_' => '5'; '7_' => '6'; '8_' => '7'; '9_' => '8'; '0_' => '_9';
+}
+fn add_counting : Sum -> Num = fix {
+  '+' '0'+ End      => '';
+  :a(Num) '+' :b(Num) => up(a) '+' down(b);
+}
+
+# 3. Columns
+#
+# How it's done on paper, and the only one that's fast for big numbers. Line up the digits:
+#   478+256;  →  |4+2|7+5|8+6
+# Add up each column in tallies, by removing the plus sign as before:
+#   |IIIIII|IIIIIIIIIIII|IIIIIIIIIIIIII
+# Then ten marks in a column are one mark in the column to its left. That's carrying, in one rule.
+
+fn align = once { End => ';' } | fix {
+  :x(Digit) '+' :ys(Digit*) :y(Digit) ';' => '+' ys ';|' x '+' y;
+  :x(Digit) '+;'                          => '+;|' x '+';
+  '+' :ys(Digit*) :y(Digit) ';'           => '+' ys ';|+' y;
+  '+;'                                    => '|';
+}
+fn marks = each {
+  '0' => '';       '1' => 'I';       '2' => 'II';       '3' => 'III';      '4' => 'IIII';
+  '5' => 'IIIII';  '6' => 'IIIIII';  '7' => 'IIIIIII';  '8' => 'IIIIIIII'; '9' => 'IIIIIIIII';
+  '+' => '';
+}
+fn carry = fix { '|IIIIIIIIII' => 'I|' };
+fn digits = each {
+  '|IIIIIIIII' => '9'; '|IIIIIIII' => '8'; '|IIIIIII' => '7'; '|IIIIII' => '6'; '|IIIII' => '5';
+  '|IIII'      => '4'; '|III'      => '3'; '|II'      => '2'; '|I'      => '1'; '|'      => '0';
+} | once { Start '0'+ :n(Num) End => n };
+
+fn add : Sum -> Num = align | marks | carry | digits;
+
+'III+IIII'  | add_tallies  | print;
+'18+3'      | add_counting | print;
+'478+256'   | add          | print;
+'99999999999999999999+1' | add | print;

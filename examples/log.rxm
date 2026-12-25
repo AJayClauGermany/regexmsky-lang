@@ -1,0 +1,23 @@
+# Pull data out of a file, work on it as a list, and write a report to another file.
+
+type Level = 'INFO' | 'WARN' | 'ERROR';
+type Time  = Digit{2} ':' Digit{2} ':' Digit{2};
+
+let log = read('server.log') | lines;
+
+# `keep` compares whole strings, so the pattern describes a whole line.
+let errors = log | keep(Time ' ERROR ' .*);
+
+"{log | count} lines, {errors | count} errors" | print;
+
+errors
+  | match { :time(Time) ' ' Level ' ' :text(.*) => "- {text} (at {time})" }
+  | print
+  | write('errors.md');
+
+# Sum up all the durations, like `took 120ms`.
+let total = log | find('took ' Num 'ms') | find(Num) | sum;
+"{total}ms spent in total" | print;
+
+# Hide the addresses, all but the last number.
+log | each { (Num '.'){3} :last(Num) => 'x.x.x.' last } | write('public.log');

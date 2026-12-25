@@ -1,0 +1,11 @@
+# Sorting numbers without a comparison anywhere.
+#
+# Write the numbers as tallies. In `:small(…) … ::small`, the second name repeats what the first
+# captured, so a single rule can find two neighbours in the wrong order: the left one is the same
+# text as the right one, and then some.
+
+fn sort = join(',') | each { :n(Num) => unary(n) } | fix {
+  :small('I'*) :more('I'+) ',' ::small (!>> 'I') => small ',' small more;
+} | split(',') | decimal;
+
+['31', '4', '15', '9', '26', '5', '35', '8'] | sort | join(' ') | print;

@@ -1,0 +1,7 @@
+09:14:02 INFO GET /index.html from 10.0.0.7 took 12ms
+09:14:03 INFO GET /style.css from 10.0.0.7 took 3ms
+09:14:09 WARN slow query from 10.0.0.12 took 840ms
+09:15:41 ERROR upstream timed out for 192.168.4.20
+09:16:00 INFO POST /login from 10.0.0.9 took 95ms
+09:16:02 ERROR session store unavailable
+09:17:30 INFO GET /index.html from 10.0.0.31 took 11ms
