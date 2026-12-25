@@ -1,0 +1,18 @@
+# FizzBuzz, where divisibility is a regex: a number is a multiple of three if its tallies can be read
+# as groups of three.
+
+fn upto = match {
+  '1'     => '1';
+  :n(Num) => upto(dec(n)) ' ' n;
+}
+
+fn fizzbuzz = match {
+  :n(Num) => unary(n) | match {
+    ('I'{15})+ => 'FizzBuzz';
+    ('I'{5})+  => 'Buzz';
+    ('I'{3})+  => 'Fizz';
+    Any        => n;
+  };
+}
+
+'20' | upto | words | fizzbuzz | print;

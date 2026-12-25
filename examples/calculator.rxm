@@ -1,0 +1,14 @@
+# A calculator. Term rewriting at its plainest: keep replacing a part by its value, until all that
+# is left is the answer. The order of the rules is the order of operations.
+
+fn calculate = each { [s] => '' } | fix {
+  '(' :x(Num) ')'     => x;
+  :a(Num) '*' :b(Num) => mul(a '*' b);
+  # Take whole numbers only, and leave those alone that still have to be multiplied.
+  (!<< Digit | '*') :a(Num) '+' :b(Num) (!>> Digit | '*') => add(a '+' b);
+};
+
+'2 + 3 * 4' | calculate | print;
+'(2 + 3) * 4' | calculate | print;
+'4 + 13 * (1 + 2)' | calculate | print;
+'2 * (3 + 4) * (5 + 6 * 7)' | calculate | print;

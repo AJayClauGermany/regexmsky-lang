@@ -1,0 +1,19 @@
+# Convert between binary and decimal by rewriting.
+
+# Each I is worth two of whatever is to its right, so tallies double as they move past a digit.
+fn from_binary : ['01']+ -> Num = fix {
+  '1'  => '0I';
+  'I0' => '0II';
+  '0'  => '';
+} | decimal;
+
+# Halve the tallies again and again. What's left over each time is the next binary digit.
+fn to_binary : Num -> ['01']+ = unary | once { End => '.' } | fix {
+  Start :half('I'+) ::half 'I.' => half '.1';
+  Start :half('I'+) ::half '.'  => half '.0';
+  'I.'                          => '1';
+  '.'                           => '0';
+};
+
+['0', '1', '101010', '11111111'] | from_binary | print;
+['0', '1', '42', '255'] | to_binary | print;

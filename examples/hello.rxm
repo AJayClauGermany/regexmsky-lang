@@ -1,0 +1,16 @@
+# Everything is a string, and a program is a pipeline of rewrites.
+
+'hello world' | print;
+
+# `each` rewrites every match in one pass. A rule is `pattern => replacement`. Patterns are written
+# in Pomsky, where 'quoted' text stands for itself and [w]+ is a run of word characters.
+'hello world' | each { 'l' => 'L'; 'o' => '0' } | print;
+
+# `:name( … )` captures. On the right, writing things side by side joins them.
+'hello world' | once { :a([w]+) ' ' :b([w]+) => b ', ' a '!' } | print;
+
+# A list of strings works anywhere that one string does. No loops, no map.
+['ada', 'grace', 'barbara'] | once { :first(.) => upper(first) } | print;
+
+# `fix` repeats until nothing changes any more.
+'((a)((b)))' | fix { '((' :x([w '()']+) '))' => '(' x ')' } | print;

@@ -1,0 +1,4 @@
+[target.wasm32-unknown-unknown]
+# Nested calls in a program use the interpreter's own stack. The default 1 MiB is close to what the
+# depth that `Options::max_depth` allows needs, and overflowing it silently corrupts memory.
+rustflags = ["-C", "link-arg=-zstack-size=4194304"]

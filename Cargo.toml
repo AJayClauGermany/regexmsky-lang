@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "EPL-2.0"
+repository = "https://github.com/AJayClauGermany/regexmsky-lang"
+
+[workspace.dependencies]
+regexmsky = { path = "crates/regexmsky" }
+
+# The interpreter spends its time in the regex engine, which is very slow without optimisation.
+[profile.dev.package."*"]
+opt-level = 2
+
+# Without optimisation the interpreter's stack frames are several times larger, too large for the
+# default `Options::max_depth` on a normal thread.
+[profile.dev.package.regexmsky]
+opt-level = 1
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1

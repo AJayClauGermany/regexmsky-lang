@@ -1,0 +1,100 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #1b1226);
+  --ink: light-dark(#23142f, #f6eef8);
+  --soft: light-dark(#6b5a78, #b9a6c6);
+  --line: light-dark(#e4d9ea, #3b2b4b);
+  --panel: light-dark(#fbf6fc, #241932);
+  --band: light-dark(#ff9cc2, #7d2a56);
+  --match: light-dark(#ffb3d1, #a03a6d);
+  --new: light-dark(#b5e0ff, #22577d);
+  --button: light-dark(#23142f, #f6eef8);
+  --on-button: light-dark(#fff, #23142f);
+  --string: light-dark(#a3154f, #ff9dc4);
+  --name: light-dark(#0b5c94, #8fd0ff);
+  --word: light-dark(#6a2bb8, #cda6ff);
+  --bad: light-dark(#c01530, #ff8d9b);
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Gabarito, system-ui, sans-serif; overflow-x: clip }
+:focus-visible { outline: 3px solid var(--name); outline-offset: 2px }
+
+header { background: var(--band); padding: 20px max(24px, calc(50vw - 660px)); display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: end; justify-content: space-between }
+h1 { font-size: 36px; line-height: 1.05; margin: 0 }
+header p { margin: 4px 0 0 }
+nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+button, select, input:not([type=checkbox]) { font: inherit; min-height: 44px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--bg); color: var(--ink); padding: 0 14px }
+button { cursor: pointer; font-weight: 500 }
+#run { background: var(--button); color: var(--on-button); padding-inline: 24px }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; padding: 24px max(24px, calc(50vw - 660px)) }
+h2 { font-size: 21px; line-height: 1.2; margin: 0 0 8px }
+h2 small { font-size: 15px; font-weight: 500; color: var(--soft); margin-left: 6px }
+pre, textarea { font: 14px/1.6 var(--mono); tab-size: 2 }
+pre { margin: 0; overflow-x: auto }
+#output, #written pre, #library { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; max-height: 340px; overflow: auto }
+#output { min-height: 48px; margin-bottom: 20px }
+#written:not(:empty) { margin-bottom: 20px }
+#written h3 { font: 600 14px var(--mono); margin: 0 0 6px }
+#written pre { margin-bottom: 12px }
+
+/* The highlighted text sits exactly under a transparent textarea. */
+#editor { display: grid; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--panel); overflow: auto; height: 560px }
+#paint, #source { grid-area: 1 / 1; margin: 0; padding: 14px 16px; border: 0; white-space: pre; overflow: hidden; min-width: 100%; width: max-content }
+#source { background: none; color: transparent; caret-color: var(--ink); resize: none; outline: 0; width: 100%; height: 100% }
+#editor:focus-within { outline: 3px solid var(--name); outline-offset: 2px }
+#paint .c { color: var(--soft) }
+#paint .s { color: var(--string) }
+#paint .n { color: var(--name) }
+#paint .k { color: var(--word); font-weight: 600 }
+#paint u { text-decoration: underline wavy var(--bad); text-underline-offset: 3px }
+
+.problem { display: block; width: 100%; text-align: left; min-height: 0; margin-top: 10px; padding: 10px 14px; border: 1.5px solid var(--bad); font-weight: 400 }
+.problem b { color: var(--bad) }
+.problem.warn { border-color: var(--soft) }
+.problem.warn b { color: var(--ink) }
+.problem span { display: block; overflow-wrap: anywhere }
+
+details { margin-top: 14px }
+summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 500 }
+summary::before { content: "+"; width: 22px; font-size: 20px }
+[open] > summary::before { content: "−" }
+#inputs label { display: block; margin: 8px 0 4px }
+#inputs textarea { width: 100%; font-size: 16px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--panel); color: var(--ink); resize: vertical }
+#add span { display: flex; gap: 8px }
+#add input { flex: 1 }
+code { font: .92em var(--mono); overflow-wrap: anywhere }
+
+.check { display: flex; gap: 8px; align-items: center; min-height: 44px }
+.check input { width: 18px; height: 18px; accent-color: var(--word) }
+#trace { list-style: none; margin: 0; padding: 0; max-height: 620px; overflow: auto; border-top: 1px solid var(--line) }
+#trace li { padding: 8px 0; border-bottom: 1px solid var(--line); font: 14px/1.6 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap }
+#trace button { all: unset; cursor: pointer; display: block; font: 14px/1.4 Gabarito, system-ui, sans-serif; color: var(--soft) }
+#trace button:hover, #trace button:focus-visible { color: var(--ink); text-decoration: underline }
+mark { background: var(--match); color: inherit; border-radius: 3px; padding: 1px 0 }
+mark.new { background: var(--new) }
+mark:empty { padding: 1px 2px }
+#more { margin-top: 12px }
+
+#guide { background: var(--panel); border-top: 1px solid var(--line); padding: 32px max(24px, calc(50vw - 660px)) 48px }
+#guide > h2 { font-size: 28px; margin-bottom: 18px }
+#cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 28px 40px }
+#cards h3 { margin: 0 0 6px; font-size: 19px }
+#cards dl { margin: 0; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); gap: 7px 14px }
+#cards dt { font: 14px/1.5 var(--mono); color: var(--name); overflow-wrap: anywhere }
+#cards dd { margin: 0; font-size: 15px }
+#library { max-height: 480px }
+a { color: var(--name) }
+
+@media (max-width: 820px) {
+  header, main, #guide { padding-inline: 16px }
+  main { grid-template-columns: minmax(0, 1fr) }
+  #editor { height: 420px }
+  #paint, #source { font-size: 16px }
+}
+
+/* Show => and -> as they are typed. Last, because `font` resets it. */
+pre, textarea, code, #trace li, #cards dt { font-variant-ligatures: none }

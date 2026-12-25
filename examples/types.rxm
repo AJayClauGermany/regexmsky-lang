@@ -1,0 +1,26 @@
+# A type is a regex: it describes a set of strings.
+
+type Hour   = range '0'-'23';
+type Minute = ['0'-'5'] Digit;
+type Clock  = Hour ':' Minute;
+type Half   = 'am' | 'pm';
+
+# A function's type says which strings go in and which come out.
+fn twelve : Clock -> Num ':' Minute Half = match {
+  '0:'                       :m(Minute) => '12:' m 'am';
+  :h(range '1'-'11')     ':' :m(Minute) => h ':' m 'am';
+  '12:'                      :m(Minute) => '12:' m 'pm';
+  :h(range '13'-'23')    ':' :m(Minute) => sub(h '-12') ':' m 'pm';
+}
+
+['0:05', '9:30', '12:00', '18:45'] | twelve | print;
+
+# `is` tests strings, `keep` and `drop` filter them.
+let times = '7:15 25:00 noon 23:59 8:5' | words;
+times | is(Clock) | print;
+times | keep(Clock) | twelve | print;
+
+# Types are compared as sets of strings before the program runs. Take away a # to see:
+#
+#   'noon' | twelve | print;             No string here is a Clock, so this is an error.
+#   times | find(Num ':' Num) | twelve | print;    Some might not be. The warning finds one.

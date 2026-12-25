@@ -1,0 +1,128 @@
+# The prelude: definitions every program starts with, written in the language itself.
+# A program can define any of these names again to replace them.
+
+type Any    = C*;
+type Digit  = ['0'-'9'];
+type Num    = Digit+;
+type Int    = '-'? Num;
+type Bool   = 'true' | 'false';
+type Lower  = ['a'-'z'];
+type Upper  = ['A'-'Z'];
+type Letter = Lower | Upper;
+type Word   = [w]+;
+
+# ---- text ----
+
+fn lines = once { [n] End => '' } | split([r]? [n]);
+fn words = find([!s]+);
+fn chars = find(C);
+fn trim  = each { Start [s]+ => ''; [s]+ End => '' };
+
+fn upper = each {
+  'a' => 'A'; 'b' => 'B'; 'c' => 'C'; 'd' => 'D'; 'e' => 'E'; 'f' => 'F'; 'g' => 'G';
+  'h' => 'H'; 'i' => 'I'; 'j' => 'J'; 'k' => 'K'; 'l' => 'L'; 'm' => 'M'; 'n' => 'N';
+  'o' => 'O'; 'p' => 'P'; 'q' => 'Q'; 'r' => 'R'; 's' => 'S'; 't' => 'T'; 'u' => 'U';
+  'v' => 'V'; 'w' => 'W'; 'x' => 'X'; 'y' => 'Y'; 'z' => 'Z';
+}
+fn lower = each {
+  'A' => 'a'; 'B' => 'b'; 'C' => 'c'; 'D' => 'd'; 'E' => 'e'; 'F' => 'f'; 'G' => 'g';
+  'H' => 'h'; 'I' => 'i'; 'J' => 'j'; 'K' => 'k'; 'L' => 'l'; 'M' => 'm'; 'N' => 'n';
+  'O' => 'o'; 'P' => 'p'; 'Q' => 'q'; 'R' => 'r'; 'S' => 's'; 'T' => 't'; 'U' => 'u';
+  'V' => 'v'; 'W' => 'w'; 'X' => 'x'; 'Y' => 'y'; 'Z' => 'z';
+}
+
+# U+E000 is a private character, so it won't clash with one in the text. It separates the part
+# that is already reversed from the rest, and moves right one character at a time.
+fn reverse = once { Start => "\u{E000}" } | fix {
+  Start :done(C*) U+E000 :next(C) => "{next}{done}\u{E000}";
+  U+E000 End                      => '';
+}
+
+# ---- booleans ----
+
+fn not : Bool          -> Bool = match { 'true' => 'false'; 'false' => 'true' }
+fn and : Bool ' ' Bool -> Bool = match { 'true true' => 'true'; Any => 'false' }
+fn or  : Bool ' ' Bool -> Bool = match { 'false false' => 'false'; Any => 'true' }
+
+# ---- arithmetic ----
+#
+# Numbers are worked out in tallies, one group for each decimal place: 42 is `|IIII|II`.
+# Then ten tallies in one place are worth one in the next, and carrying is a single rule.
+
+fn tally : Digit -> 'I'* = match {
+  '0' => '';      '1' => 'I';      '2' => 'II';      '3' => 'III';      '4' => 'IIII';
+  '5' => 'IIIII'; '6' => 'IIIIII'; '7' => 'IIIIIII'; '8' => 'IIIIIIII'; '9' => 'IIIIIIIII';
+}
+fn tallies = each { :d(Digit) => '|' tally(d) }
+
+# Carry, then turn the tallies back into digits.
+fn settle : ('|' | 'I')* -> Num =
+  fix {
+    '|IIIIIIIIII' => 'I|';
+    Start 'I'     => '|I';
+  }
+  | each {
+    '|IIIIIIIII' => '9'; '|IIIIIIII' => '8'; '|IIIIIII' => '7'; '|IIIIII' => '6';
+    '|IIIII'     => '5'; '|IIII'     => '4'; '|III'     => '3'; '|II'     => '2';
+    '|I'         => '1'; '|'         => '0';
+  }
+  | once { Start End => '0'; Start '0'+ :n(Num) End => n };
+
+# Line up two numbers by decimal place: 478+56 becomes |4+|7+5|8+6
+fn columns = once { End => ';' } | fix {
+  :x(Digit) :op(['+-']) :ys(Digit*) :y(Digit) ';' => op ys ';|' x op y;
+  :x(Digit) :op(['+-']) ';'                       => op ';|' x op;
+  :op(['+-']) :ys(Digit*) :y(Digit) ';'           => op ys ';|' op y;
+  ['+-'] ';'                                      => '';
+}
+
+# In tallies, removing the plus sign is the addition.
+fn add : Num '+' Num -> Num =
+  columns | each { :d(Digit) => tally(d); '+' => '' } | settle;
+
+# Tallies on both sides of a minus sign cancel out. Where a place owes more than it has, it borrows
+# ten from the place before, which then owes one more itself. (The ten is a nine here, because one
+# of them pays off a debt right away.)
+fn sub : Num '-' Num -> Int = match {
+  :a(Num) '-' :b(Num) =>
+    a '-' b | columns | each { :d(Digit) => tally(d) } | fix {
+      'I-I'       => '-';
+      '|-I'       => 'I|IIIIIIIII-';
+    } | match {
+      # Even the first place had to borrow, so b is the larger one.
+      'I' Any => '-' sub(b '-' a);
+      Any     => it | each { '-' => '' } | settle;
+    };
+}
+
+# Multiplying a digit is replacing each tally by several. Longer numbers go digit by digit.
+fn mul : Num '*' Num -> Num = match {
+  :a(Num) '*' :b(Digit)            => a | tallies | each { 'I' => tally(b) } | settle;
+  :a(Num) '*' :bs(Num) :b(Digit)   => add(mul(a '*' bs) '0+' mul(a '*' b));
+}
+
+# Between numbers and plain tallies, where 12 is `IIIIIIIIIIII`. Tallies make some hard questions
+# easy: `('I'{3})*` matches the multiples of three, and `:a('I'*) ::a` the even numbers.
+fn unary : Num -> 'I'* = once { Start => '_' } | fix {
+  :seen('I'*) '_' :d(Digit) => (seen | each { 'I' => 'IIIIIIIIII' }) tally(d) '_';
+  '_' End                   => '';
+}
+fn decimal : 'I'* -> Num = match {
+  :tens(('I'{10})+) :ones('I'{0,9}) => decimal(tens | each { 'I'{10} => 'I' }) settle('|' ones);
+  'I'{0,9}                          => settle('|' it);
+}
+
+fn inc : Num -> Num = match { :n(Num) => add(n '+1') }
+fn dec : Num -> Int = match { :n(Num) => sub(n '-1') }
+
+# Compare two numbers: '3 12' becomes '<'
+fn compare : Num ' ' Num -> '<' | '=' | '>' = match {
+  :a(Num) ' ' :b(Num) => sub(a '-' b) | match { '0' => '='; '-' Num => '<'; Num => '>' };
+}
+
+# ---- lists ----
+
+# Joining a list turns it into one string, and rewriting that string folds it. Every pass adds up
+# neighbours all along the string, so there are half as many numbers after each one.
+fn sum   = join('+') | match { '' => '0' } | fix(each { :a(Num) '+' :b(Num) => add(a '+' b) });
+fn count = match { Any => 'I' } | join('') | decimal;
